@@ -27,6 +27,9 @@ outputs/cdo_output/*
 outputs/gdal_output/*
 data/*
 data/test_data/*
+# ignore sm data folder
+
+scripts/approach1/download_scripts/ftp_scripts/sm
 zarr_cube/*
 GIT_CHEATBOOK.md
 cube_example/sah_admin0_ocha/
@@ -38,6 +41,4 @@ cube-sample/
 # Logs
 *.log
 
-eumetsat/
-
-/data/sahel_cube/dvcube/scripts/processing_scripts/*
+scripts/approach1/processing_scripts
