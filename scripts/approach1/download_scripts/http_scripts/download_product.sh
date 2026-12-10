@@ -6,11 +6,13 @@ usage() {
 Usage: download_product.sh START_DATE END_DATE OUTPUT_DIR VARIABLE
 
 Dates use inclusive YYYY-MM-DD format. Supported variables:
-  ndvi, lai, lst, fapar, fvc, evpt
+  ndvi, lai, lst, fapar, fvc, evpt, all
 
 Example:
   bash scripts/download_scripts/http_scripts/download_product.sh \
     2020-01-01 2020-01-31 data/ndvi ndvi
+
+Use "all" to download every variable sequentially into a separate subfolder.
 
 NDVI is dekadal; it downloads products whose nominal dates (01, 11, 21)
 fall within the requested date range.
@@ -58,8 +60,11 @@ case "$VARIABLE" in
     ndvi|lai|lst|fapar|fvc|evpt)
         MODULE="${VARIABLE}.sh"
         ;;
+    all)
+        MODULE="all"
+        ;;
     *)
-        echo "Error: unsupported variable '$4' (choose ndvi, lai, lst, fapar, fvc, or evpt)" >&2
+        echo "Error: unsupported variable '$4' (choose ndvi, lai, lst, fapar, fvc, evpt, or all)" >&2
         exit 2
         ;;
 esac
@@ -72,5 +77,20 @@ fi
 export DOWNLOAD_START_DATE="$START_DATE"
 export DOWNLOAD_END_DATE="$END_DATE"
 export DOWNLOAD_OUTPUT_DIR="$OUTPUT_DIR"
+
+if [[ "$VARIABLE" == all ]]; then
+    failed=0
+    for product in ndvi lai lst fapar fvc evpt; do
+        echo "Starting $product download"
+        if DOWNLOAD_OUTPUT_DIR="$OUTPUT_DIR/$product" bash "$SCRIPT_DIR/$product.sh"; then
+            continue
+        else
+            status=$?
+            echo "Error: $product download failed (exit status $status)" >&2
+            failed=1
+        fi
+    done
+    exit "$failed"
+fi
 
 exec bash "$SCRIPT_DIR/$MODULE"

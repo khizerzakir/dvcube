@@ -111,16 +111,24 @@ bash scripts/download_scripts/http_scripts/download_product.sh \
 - Dates must be valid `YYYY-MM-DD` values; both ends of the range are included.
 - `OUTPUT_DIR` may be absolute or relative to your current working directory.
 - Supported variables are `ndvi`, `lai`, `lst`, `fapar`, `fvc`, and `evpt`
-  (case-insensitive).
+  (case-insensitive). Use `all` to run every product sequentially.
 - NDVI is dekadal: it downloads files whose nominal dates (the 1st, 11th, or
   21st) fall within the requested range, from the `NETCDF` endpoint. The other
   products are checked daily.
 
-All downloaded NetCDF files are stored directly in a `YYYY-MM` folder under
+For one variable, NetCDF files are stored directly in a `YYYY-MM` folder under
 `OUTPUT_DIR`, without year/month/day subfolders. For example:
 
 ```text
 data/ndvi/2020-01/*.nc
+```
+
+With `all`, each product gets its own subfolder to avoid mixing files:
+
+```text
+data/ndvi/2020-01/*.nc
+data/lai/2020-01/*.nc
+...
 ```
 
 Existing files with the same name in that month folder are skipped. The
@@ -133,6 +141,18 @@ Example:
 bash scripts/download_scripts/http_scripts/download_product.sh \
   2020-01-01 2020-01-31 data/ndvi ndvi
 ```
+
+Download all six variables for the same date range with one command:
+
+```bash
+bash scripts/download_scripts/http_scripts/download_product.sh \
+  2020-01-01 2020-01-31 data all
+```
+
+Products run one after another; each product still downloads up to
+`MAX_PARALLEL_DOWNLOADS` files at a time. This avoids starting all six
+product queues concurrently. In `all` mode, each product's log is saved in
+`OUTPUT_DIR/<variable>/download.log`.
 
 For the built-in usage details:
 
@@ -157,8 +177,9 @@ MAX_PARALLEL_DOWNLOADS=2 \
   2020-01-01 2020-01-31 data/ndvi ndvi
 ```
 
-Timestamped status messages, URLs, wget output, and failures are appended to
-`OUTPUT_DIR/download.log`. The `OUTPUT_DIR` is created if needed.
+For a single variable, timestamped status messages, URLs, wget output, and
+failures are appended to `OUTPUT_DIR/download.log`. The `OUTPUT_DIR` is created
+if needed.
 
 ## Processing
 
