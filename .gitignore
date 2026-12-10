@@ -39,3 +39,5 @@ cube-sample/
 *.log
 
 eumetsat/
+
+/data/sahel_cube/dvcube/scripts/processing_scripts/*
