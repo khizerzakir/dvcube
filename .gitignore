@@ -39,3 +39,6 @@ cube-sample/
 *.log
 
 eumetsat/
+
+
+scripts/approach1/download_scripts/ftp_scripts/sm
